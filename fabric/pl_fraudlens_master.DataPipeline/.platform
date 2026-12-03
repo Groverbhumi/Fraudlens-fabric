@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_fraudlens_master"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "65fd3452-3e54-97de-4497-f3b173d4426c"
+  }
+}
