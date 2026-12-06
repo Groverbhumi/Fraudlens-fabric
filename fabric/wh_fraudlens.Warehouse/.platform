@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Warehouse",
+    "displayName": "wh_fraudlens",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1756dcf2-2796-8144-4273-977e614d7f4a"
+  }
+}
