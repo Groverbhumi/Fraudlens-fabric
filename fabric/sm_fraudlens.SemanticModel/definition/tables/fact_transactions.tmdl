@@ -1,0 +1,355 @@
+table fact_transactions
+	lineageTag: 924f531c-1bb3-4793-a2e7-ba65d0d3476e
+	sourceLineageTag: [gold].[fact_transactions]
+
+	measure 'Total Transactions' = COUNTROWS(fact_transactions)
+		formatString: #,0
+		displayFolder: KPIs
+		lineageTag: f4ff1c27-145e-4962-8163-4e9d524a8be9
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Transactions' = CALCULATE(COUNTROWS(fact_transactions), fact_transactions[is_fraud] = 1)
+		formatString: #,0
+		displayFolder: KPIs
+		lineageTag: fbec5d09-d40c-4c65-b57b-cdbc458a69bc
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Rate %' = DIVIDE([Fraud Transactions], [Total Transactions])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: KPIs
+		lineageTag: ec020585-dadd-4cc5-94c7-b49bcd3ebdd8
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Total Amount' = SUM(fact_transactions[amt])
+		formatString: #,0
+		displayFolder: KPIs
+		lineageTag: df196aac-ba1b-436e-a5b5-f6e53630729b
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Loss' = CALCULATE(SUM(fact_transactions[amt]), fact_transactions[is_fraud] = 1)
+		formatString: #,0
+		displayFolder: KPIs
+		lineageTag: b95de9e0-8bd6-4504-beea-c68a58ccc29f
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Avg Fraud Amount' = DIVIDE([Fraud Loss], [Fraud Transactions])
+		formatString: #,0
+		displayFolder: KPIs
+		lineageTag: 41e093b8-5fd0-4c83-814e-6eadcfb87188
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Loss % of Spend' = DIVIDE([Fraud Loss], [Total Amount])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: KPIs
+		lineageTag: ca2f5ac9-2e70-480c-ad61-72fc2d09a247
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Night Fraud Rate %' = CALCULATE([Fraud Rate %], fact_transactions[is_night] = 1)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: KPIs
+		lineageTag: 0be6438d-65b5-4723-9dfd-31a81507dafb
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Avg Distance (Fraud)' = CALCULATE(AVERAGE(fact_transactions[distance_km]), fact_transactions[is_fraud] = 1)
+		formatString: 0.0
+		displayFolder: KPIs
+		lineageTag: fbc38927-3cc9-400a-994e-87fa3aa0cdd2
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Rate Prev Month' = CALCULATE([Fraud Rate %], DATEADD(dim_date[date], -1, MONTH))
+		displayFolder: Time Intelligence
+		lineageTag: c7143b7f-ee22-47df-94f1-23f884560598
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Fraud Rate MoM Change' = IF(ISBLANK([Fraud Rate Prev Month]), BLANK(), [Fraud Rate %] - [Fraud Rate Prev Month])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Time Intelligence
+		lineageTag: d2bb0341-3b32-462e-86ed-771337cc3c16
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	column trans_num
+		dataType: string
+		isHidden
+		sourceProviderType: varchar(8000)
+		lineageTag: 452f2d72-06d7-4432-8d06-f9ab761d1164
+		sourceLineageTag: trans_num
+		summarizeBy: none
+		sourceColumn: trans_num
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: da43ec8f-2c2f-4b74-bdf8-2623ab6b05b6
+		sourceLineageTag: date_key
+		summarizeBy: none
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column card_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 90189ffb-8f47-4346-bf8f-27c8f6250532
+		sourceLineageTag: card_key
+		summarizeBy: none
+		sourceColumn: card_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchant_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 223a219f-bf28-4328-866c-32b663c04aa3
+		sourceLineageTag: merchant_key
+		summarizeBy: none
+		sourceColumn: merchant_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: b6cf46ac-b20d-4572-b2b5-5fda83550f90
+		sourceLineageTag: category_key
+		summarizeBy: none
+		sourceColumn: category_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 8679b871-cb6f-4d5d-8673-108bc113df20
+		sourceLineageTag: location_key
+		summarizeBy: none
+		sourceColumn: location_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column trans_ts
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 2d54752d-7451-414b-8642-fa9d646ae986
+		sourceLineageTag: trans_ts
+		summarizeBy: none
+		sourceColumn: trans_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column trans_hour
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: a82f41ee-10ec-447e-b9e4-bbb7730d7602
+		sourceLineageTag: trans_hour
+		summarizeBy: none
+		sourceColumn: trans_hour
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column is_night
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: dfaea103-320b-4e2e-8e35-e20b4aea40e5
+		sourceLineageTag: is_night
+		summarizeBy: none
+		sourceColumn: is_night
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column amt
+		dataType: double
+		sourceProviderType: float
+		lineageTag: 352fd570-0de0-4ba8-a083-61c0fcc8934a
+		sourceLineageTag: amt
+		summarizeBy: none
+		sourceColumn: amt
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column amount_band
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: 53816738-9df6-43ee-89e9-70d79009c9a1
+		sourceLineageTag: amount_band
+		summarizeBy: none
+		sourceColumn: amount_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_fraud
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 301fedea-9577-47f0-a178-7bab31d5c944
+		sourceLineageTag: is_fraud
+		summarizeBy: none
+		sourceColumn: is_fraud
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column age
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 7c91592c-6e2f-49f1-862e-1cfbb4ad46ba
+		sourceLineageTag: age
+		summarizeBy: none
+		sourceColumn: age
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	column age_band
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: bbfc712b-16a3-4ef6-b272-75f29cf9b6e0
+		sourceLineageTag: age_band
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_km
+		dataType: double
+		sourceProviderType: float
+		lineageTag: b84c9e75-e232-4d2a-8d8a-a5f50a196e46
+		sourceLineageTag: distance_km
+		summarizeBy: none
+		sourceColumn: distance_km
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column merch_lat
+		dataType: double
+		sourceProviderType: float
+		lineageTag: ee8f619f-7eef-42bc-bc1e-22c521242e01
+		sourceLineageTag: merch_lat
+		summarizeBy: none
+		sourceColumn: merch_lat
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column merch_long
+		dataType: double
+		sourceProviderType: float
+		lineageTag: 31fe363a-b59f-4973-8bf0-f5798158a3a5
+		sourceLineageTag: merch_long
+		summarizeBy: none
+		sourceColumn: merch_long
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_transactions = entity
+		mode: directLake
+		source
+			entityName: fact_transactions
+			schemaName: gold
+			expressionSource: DatabaseQuery
+
+	annotation PBI_ResultType = Table
+

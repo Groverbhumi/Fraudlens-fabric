@@ -1,0 +1,37 @@
+table dim_merchant
+	lineageTag: e9559458-a406-4a13-9af2-5ed5d334cf0e
+	sourceLineageTag: [gold].[dim_merchant]
+
+	column merchant_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 926dfb32-13fe-46b2-b0e6-07492a1eace7
+		sourceLineageTag: merchant_key
+		summarizeBy: none
+		sourceColumn: merchant_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchant_name
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: c1dabdd3-bf69-43bb-b113-072f93bb2127
+		sourceLineageTag: merchant_name
+		summarizeBy: none
+		sourceColumn: merchant_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_merchant = entity
+		mode: directLake
+		source
+			entityName: dim_merchant
+			schemaName: gold
+			expressionSource: DatabaseQuery
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,20 @@
+relationship 17aac34c-0ec0-d12b-6a49-62faf054062c
+	fromColumn: fact_transactions.date_key
+	toColumn: dim_date.date_key
+
+relationship 439e117f-3c09-7a56-1f07-38bbb8d9b271
+	fromColumn: fact_transactions.card_key
+	toColumn: dim_card.card_key
+
+relationship 9dc28e0d-59a2-c4c1-1dca-92e78f1e33e6
+	fromColumn: fact_transactions.merchant_key
+	toColumn: dim_merchant.merchant_key
+
+relationship 2ee1f8ba-d19d-06a5-e37b-989cc083fbe9
+	fromColumn: fact_transactions.category_key
+	toColumn: dim_category.category_key
+
+relationship 06e01e52-2dfc-2d16-e1a8-7d03d5f178f9
+	fromColumn: fact_transactions.location_key
+	toColumn: dim_location.location_key
+

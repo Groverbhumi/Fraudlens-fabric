@@ -1,0 +1,37 @@
+table dim_category
+	lineageTag: d0cce6ef-b244-4c53-bff7-fdf2b655b043
+	sourceLineageTag: [gold].[dim_category]
+
+	column category_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 279fd23c-a87f-4e62-abba-9da8f8f70c54
+		sourceLineageTag: category_key
+		summarizeBy: none
+		sourceColumn: category_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: 7f5ab36d-9f3f-45da-975d-43a7444a5de3
+		sourceLineageTag: category_name
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_category = entity
+		mode: directLake
+		source
+			entityName: dim_category
+			schemaName: gold
+			expressionSource: DatabaseQuery
+
+	annotation PBI_ResultType = Table
+

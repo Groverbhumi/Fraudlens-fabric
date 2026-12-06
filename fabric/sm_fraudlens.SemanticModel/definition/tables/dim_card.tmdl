@@ -1,0 +1,57 @@
+table dim_card
+	lineageTag: 798b3a42-3b84-4901-a8c8-6e10a74a801f
+	sourceLineageTag: [gold].[dim_card]
+
+	column card_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 476a5da5-f53b-47d1-bf22-9851ee4e3936
+		sourceLineageTag: card_key
+		summarizeBy: none
+		sourceColumn: card_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column card_id
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: 26cb6728-8ca5-4171-9585-6241da1c3b7b
+		sourceLineageTag: card_id
+		summarizeBy: none
+		sourceColumn: card_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: 4cd067be-c544-4ce1-bad1-a62bf693abfb
+		sourceLineageTag: gender
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column job
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: c223be29-bd97-42df-9271-d592bfd04d9d
+		sourceLineageTag: job
+		summarizeBy: none
+		sourceColumn: job
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_card = entity
+		mode: directLake
+		source
+			entityName: dim_card
+			schemaName: gold
+			expressionSource: DatabaseQuery
+
+	annotation PBI_ResultType = Table
+
