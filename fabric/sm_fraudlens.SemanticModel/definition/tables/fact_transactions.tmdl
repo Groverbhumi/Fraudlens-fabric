@@ -36,7 +36,7 @@ table fact_transactions
 		changedProperty = DisplayFolder
 
 	measure 'Total Amount' = SUM(fact_transactions[amt])
-		formatString: #,0
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: KPIs
 		lineageTag: df196aac-ba1b-436e-a5b5-f6e53630729b
 
@@ -46,8 +46,10 @@ table fact_transactions
 
 		changedProperty = DisplayFolder
 
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
 	measure 'Fraud Loss' = CALCULATE(SUM(fact_transactions[amt]), fact_transactions[is_fraud] = 1)
-		formatString: #,0
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: KPIs
 		lineageTag: b95de9e0-8bd6-4504-beea-c68a58ccc29f
 
@@ -57,8 +59,10 @@ table fact_transactions
 
 		changedProperty = DisplayFolder
 
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
 	measure 'Avg Fraud Amount' = DIVIDE([Fraud Loss], [Fraud Transactions])
-		formatString: #,0
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: KPIs
 		lineageTag: 41e093b8-5fd0-4c83-814e-6eadcfb87188
 
@@ -67,6 +71,8 @@ table fact_transactions
 		changedProperty = FormatString
 
 		changedProperty = DisplayFolder
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
 	measure 'Fraud Loss % of Spend' = DIVIDE([Fraud Loss], [Total Amount])
 		formatString: 0.00%;-0.00%;0.00%
@@ -121,6 +127,240 @@ table fact_transactions
 		changedProperty = FormatString
 
 		changedProperty = DisplayFolder
+
+	measure 'Avg Txn Amount' = DIVIDE([Total Amount], [Total Transactions])
+		displayFolder: KPIs
+		lineageTag: 40a9a354-fd71-41c2-9260-e07b730634f7
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Spend Subtitle' = "all transactions"
+		displayFolder: Subtitle
+		lineageTag: 3b01abe6-ab7a-450c-a923-c7dd9c0f0979
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Txn Subtitle' = FORMAT(MIN(fact_transactions[trans_ts]), "mmm yyyy") & " to " & FORMAT(MAX(fact_transactions[trans_ts]), "mmm yyyy")
+		displayFolder: Subtitle
+		lineageTag: 5a199257-0e19-434d-8d21-45aac16196b4
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Txn Subtitle' = "confirmed fraud"
+		displayFolder: Subtitle
+		lineageTag: 4a820d84-10c9-434b-b2bb-fb9f345a3123
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Rate Subtitle' = "1 in " & FORMAT(DIVIDE([Total Transactions], [Fraud Transactions]), "#,0") & " transactions"
+		displayFolder: Subtitle
+		lineageTag: 6182da8b-21b8-41fe-bc87-e508f06eb3e7
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Loss Subtitle' = FORMAT([Fraud Loss % of Spend], "0.00%") & " of total spend"
+		displayFolder: Subtitle
+		lineageTag: 4ce92db6-8d25-4079-b0cd-687e4b829dba
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Avg Fraud Subtitle' = FORMAT(DIVIDE([Avg Fraud Amount], [Avg Txn Amount]), "0.0") & "x a typical purchase"
+		displayFolder: Subtitle
+		lineageTag: 594341f7-7dbd-4a18-be6d-16c8a3bc0923
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Night Fraud Share %' = DIVIDE(CALCULATE([Fraud Transactions], fact_transactions[is_night] = 1), [Fraud Transactions])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: KPIs
+		lineageTag: 48731b1b-c26a-4a65-a630-9a484e1b396e
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = FormatString
+
+	measure 'High-Value Fraud Rate %' = CALCULATE([Fraud Rate %], fact_transactions[amt] >= 500)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: KPIs
+		lineageTag: 06ee7533-0fbe-4bd0-90b4-84a9e7cc50bd
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = FormatString
+
+	measure 'High-Value Loss Share %' = DIVIDE(CALCULATE([Fraud Loss], fact_transactions[amt] >= 500), [Fraud Loss])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: KPIs
+		lineageTag: df58539f-ca6b-4d90-9c6f-3acfe149493e
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = FormatString
+
+	measure 'Night Rate Subtitle' = FORMAT(DIVIDE([Night Fraud Rate %], [Fraud Rate %]), "0.0") & "x the overall rate"
+		displayFolder: Subtitle
+		lineageTag: 2df02f2a-bf43-43f9-aa79-68ee5b7687e6
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Night Share Subtitle' =
+			
+			VAR NightFraud = CALCULATE([Fraud Transactions], fact_transactions[is_night] = 1)
+			RETURN FORMAT(NightFraud, "#,0") & " of " & FORMAT([Fraud Transactions], "#,0") & " fraud transactions"
+		displayFolder: Subtitle
+		lineageTag: 4c75bd73-cd6b-4ab0-8ba2-4eab347e3d4b
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'High-Value Rate Subtitle' =
+			
+			IF(
+			    ISBLANK([High-Value Fraud Rate %]),
+			    "no $500+ transactions in view",
+			    "1 in " & FORMAT(DIVIDE(1, [High-Value Fraud Rate %]), "0") & " transactions of $500 or more"
+			)
+		displayFolder: Subtitle
+		lineageTag: 59fd6f5c-3c30-4388-a142-ef6cdbdfc7ee
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'High-Value Loss Subtitle' =
+			
+			VAR HV = COALESCE(CALCULATE([Fraud Loss], fact_transactions[amt] >= 500), 0)
+			VAR Total = [Fraud Loss]
+			VAR HVText =
+			    IF(HV >= 1000000,
+			        "$" & FORMAT(DIVIDE(HV, 1000000), "0.0") & "M",
+			        "$" & FORMAT(DIVIDE(HV, 1000), "#,0") & "K")
+			VAR TotalText =
+			    IF(Total >= 1000000,
+			        "$" & FORMAT(DIVIDE(Total, 1000000), "0.0") & "M",
+			        "$" & FORMAT(DIVIDE(Total, 1000), "#,0") & "K")
+			RETURN
+			    IF(ISBLANK(Total), "no fraud in view", HVText & " of " & TotalText & " fraud loss")
+		displayFolder: Subtitle
+		lineageTag: 227de6b6-0a50-41d1-a255-d2f8e66dd1ba
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Peak Hours Fraud Rate %' = CALCULATE([Fraud Rate %], fact_transactions[trans_hour] IN {22, 23})
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: KPIs
+		lineageTag: 7518271a-e4b3-48dc-a9c0-1a0286ec3c5d
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = FormatString
+
+	measure 'Peak hour Subtitle' = "the two riskiest hours"
+		displayFolder: Subtitle
+		lineageTag: e23b89fd-925a-4c04-ac45-5a6515830d15
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Cards With Fraud' = CALCULATE(DISTINCTCOUNT(fact_transactions[card_key]), fact_transactions[is_fraud] = 1)
+		formatString: #,0
+		displayFolder: KPIs
+		lineageTag: c371e8d9-d71c-4444-b81f-8f6f1279ec0c
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Merchants Above 1%' = SUMX(VALUES(dim_merchant[merchant_name]), IF([Fraud Rate %] >= 0.01, 1, 0))
+		formatString: #,0
+		displayFolder: KPIs
+		lineageTag: 07925ffe-5074-4e79-8069-841a0bc5cccd
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+		changedProperty = DisplayFolder
+
+	measure 'Cards Subtitle' = FORMAT(DIVIDE([Cards With Fraud], DISTINCTCOUNT(fact_transactions[card_key])), "0%") & " of all cards"
+		displayFolder: Subtitle
+		lineageTag: 0512419c-694f-4897-b050-6f943be51b58
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Merchants Subtitle' = "of " & FORMAT(DISTINCTCOUNT(fact_transactions[merchant_key]), "#,0") & " merchants (" & FORMAT(DIVIDE([Merchants Above 1%], DISTINCTCOUNT(fact_transactions[merchant_key])), "0%") & ")"
+		displayFolder: Subtitle
+		lineageTag: 3afc9f9f-4ec0-4f78-ba85-9968c7a420d9
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Fraud Tx Inv Subtitle' = "in the current selection"
+		displayFolder: Subtitle
+		lineageTag: 0b01b66e-f497-43bd-b34e-fc6b6d593ef6
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Flagged Loss Subtitle' = "from " & FORMAT([Merchants Above 1%], "#,0") & " flagged merchants"
+		displayFolder: Subtitle
+		lineageTag: 6e5677c6-62fc-4f2f-a1b5-bdd5cb73dd46
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+	measure 'Flagged Merchant Loss Share %' = DIVIDE(SUMX(VALUES(dim_merchant[merchant_name]), IF([Fraud Rate %] >= 0.01, [Fraud Loss], 0)), [Fraud Loss])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: KPIs
+		lineageTag: 08329921-7eb1-41f9-b1a3-c9894a0708b8
+
+		changedProperty = Name
+
+		changedProperty = DisplayFolder
+
+		changedProperty = FormatString
+
+	measure Measure
+		lineageTag: 5edd9874-2673-4c34-ac6f-ae874050f07a
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
 
 	column trans_num
 		dataType: string

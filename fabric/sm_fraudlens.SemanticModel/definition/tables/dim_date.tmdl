@@ -73,6 +73,8 @@ table dim_date
 
 		changedProperty = SortByColumn
 
+		changedProperty = DisplayFolder
+
 		annotation SummarizationSetBy = Automatic
 
 	column week_of_year
@@ -93,6 +95,9 @@ table dim_date
 		sourceLineageTag: day_name
 		summarizeBy: none
 		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+		changedProperty = SortByColumn
 
 		annotation SummarizationSetBy = Automatic
 

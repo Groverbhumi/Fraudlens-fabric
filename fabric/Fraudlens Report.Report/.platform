@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Fraudlens Report"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fd0a344c-cd01-afe8-4290-e050fbe67115"
+  }
+}
